@@ -132,6 +132,6 @@ def charger_fourmilieres(dossier):
 
 if __name__ == "__main__":
     # Quick test execution
-    fourmilieres = charger_fourmilieres(Path(__file__).parent / "data")
+    fourmilieres = charger_fourmilieres(Path(__file__).resolve().parent.parent / "data")
     for fourmiliere in fourmilieres.values():
         fourmiliere.afficher()

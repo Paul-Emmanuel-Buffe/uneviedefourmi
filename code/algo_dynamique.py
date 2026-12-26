@@ -3,6 +3,8 @@
 import networkx as nx
 import matplotlib.pyplot as plt
 
+from pathlib import Path
+
 class AntColony:
     def __init__(self, start_room="Sv", end_room="Sd"):
         self.adjacency = {}
@@ -143,7 +145,7 @@ class AntColony:
 
 if __name__ == "__main__":
     # Standalone execution entry point
-    FILE_NAME = "data/salle_d_at-ant.txt"
+    FILE_NAME = Path(__file__).resolve().parent.parent / "data" / "salle_d_at-ant.txt"
     try:
         colony = AntColony.from_file(FILE_NAME)
     except (FileNotFoundError, ValueError) as error:

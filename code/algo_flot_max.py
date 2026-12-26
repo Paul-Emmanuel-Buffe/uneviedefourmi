@@ -157,7 +157,7 @@ if __name__ == "__main__":
     from pathlib import Path
     
     # Load all maps and execute the max flow algorithm
-    data_path = Path(__file__).parent / "data"
+    data_path = Path(__file__).resolve().parent.parent / "data"
     if data_path.exists():
         fourmilieres = charger_fourmilieres(data_path)
         for name, colony in fourmilieres.items():

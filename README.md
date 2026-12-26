@@ -1,120 +1,74 @@
-Voici le fichier README final, nettoyé de toute annotation et structuré pour un standard professionnel.
-
-```markdown
 # Ant Colony Routing Optimization
 
-## Executive Summary
-This project simulates the evacuation of an ant colony through a network of rooms and tunnels. The objective is to compute the optimal routing of a given number of ants from a starting node (`Sv`) to a destination node (`Sd`), while strictly enforcing the concurrency capacity constraints of each intermediate node.
+## Overview
+This project simulates the evacuation of an ant colony through a network of rooms and tunnels. The objective is to compute an efficient routing strategy for moving a given number of ants from a starting node (`Sv`) to a destination node (`Sd`), while strictly enforcing the concurrent capacity constraints of each intermediate room.
 
-This repository serves as a comparative study of two distinct graph theory algorithms solving a network flow problem. It highlights the software engineering trade-offs between local dynamic decision-making and global capacity pre-calculation.
+This repository compares two distinct graph-theory approaches to a constrained network-flow problem: **local dynamic BFS routing** versus **global maximum-flow path pre-calculation**.
 
 ---
 
-## System Architecture
-
-The repository is structured to separate domain logic, resolution engines, and datasets:
+## Repository Structure
 
 ```text
 .
 ├── code/
-│   ├── classes_ants.py        # Shared data models (OOP) and file parsing
-│   ├── algo_dynamique.py      # Opportunistic routing engine (BFS/Greedy)
-│   └── algo_flot_max.py       # Global capacity routing engine (Max Flow)
-│
+│   ├── classes_ants.py        # Object-oriented colony models (Salle, Fourmiliere) and .txt parser
+│   ├── algo_dynamique.py      # Dynamic greedy routing engine based on BFS distances
+│   └── algo_flot_max.py       # Global capacity routing engine (Max Flow / Edmonds-Karp inspired)
 ├── data/                      # Network topology datasets (.txt)
-│   ├── fourmiliere_un.txt
-│   ├── fourmiliere_trois.txt
-│   └── salle_d_at-ant.txt     
-│
-└── ressources/                # Documentation and assets
-
+│   ├── fourmiliere_zero.txt .. fourmiliere_cinq.txt
+│   ├── fourmiliere_3D.txt
+│   ├── salle_d_at-ant.txt
+│   └── La_hormiguera_de_la_muerte.txt
+└── ressources/                # Project brief and sample archives
 ```
 
 ---
 
-## Algorithmic Study: Dynamic vs. Global Routing
+## Algorithmic Comparison
 
-The core value of this project lies in the implementation and comparison of two distinct routing philosophies.
+### 1. Dynamic Greedy Routing (BFS) — `code/algo_dynamique.py`
+- **Mechanism:** Computes shortest-path distances to the exit (`Sd`) via Breadth-First Search (BFS), then advances ants step by step toward the nearest available room that strictly reduces their distance to the exit.
+- **Strength:** Naturally avoids dead ends and performs well on sparse topologies without costly backtracking.
 
-### 1. Dynamic Greedy Routing (BFS)
-
-Implemented in `algo_dynamique.py`. This approach relies on a pre-calculated distance map using Breadth-First Search (BFS), followed by a dynamic, step-by-step simulation.
-
-* **Mechanism:** At each simulation step, an ant evaluates its immediate neighbors. It filters out any node that mathematically increases its distance to the exit and moves to the nearest available room.
-* **Performance Profile:** Highly efficient on sparse topologies containing dead ends. Because dead ends increase the BFS distance to the exit, the algorithm inherently ignores them. This local decision-making avoids costly backtracking and ensures a direct route.
-
-### 2. Maximum Flow Modeling
-
-Implemented in `algo_flot_max.py`. This approach treats the graph as a distribution network, drawing inspiration from Edmonds-Karp and Ford-Fulkerson algorithms.
-
-* **Mechanism:** Before simulation begins, the algorithm pre-calculates complete end-to-end paths (using DFS/BFS augmenting paths) and assigns a maximum flow rate to each route to prevent bottlenecks.
-* **Performance Profile:** Excels on complex graphs with "funnel" traps. By evaluating the global capacity of a route upfront, it prevents ants from congesting massive rooms that lead to single-capacity bottlenecks, distributing the load optimally across parallel paths.
+### 2. Maximum Flow Routing — `code/algo_flot_max.py`
+- **Mechanism:** Treats the colony as a capacitated flow network (inspired by Ford-Fulkerson / Edmonds-Karp). Pre-computes augmenting end-to-end paths (BFS/DFS) and allocates flow across parallel routes to prevent congestion.
+- **Strength:** Handles "funnel" topologies effectively by preventing ants from saturating large rooms that feed into single-capacity bottlenecks.
 
 ---
 
-## Technical Stack
-
-* **Language:** Python 3
-* **Core Libraries:**
-* `NetworkX` (Graph modeling and traversal)
-* `Matplotlib` (Network topology visualization)
-
-
+## Tech Stack
+- **Python 3**
+- `networkx` (graph modeling and traversal)
+- `matplotlib` (network topology visualization)
 
 ---
 
-## Installation and Execution
+## Setup & Execution
 
-Ensure Python 3 is installed, along with the necessary dependencies:
+Install dependencies:
 
 ```bash
-pip install networkx matplotlib
-
+pip install -r requirements.txt
 ```
 
-The routing engines are designed as standalone executable scripts. Navigate to the root directory to run the simulations:
-
-**Execute Dynamic Routing (BFS):**
+Run the dynamic BFS simulation:
 
 ```bash
 python code/algo_dynamique.py
-
 ```
 
-**Execute Maximum Flow Routing:**
+Run the maximum-flow simulation across all datasets in `data/`:
 
 ```bash
 python code/algo_flot_max.py
-
 ```
 
 ---
 
-## Data Format and Simulation Constraints
+## Input Dataset Format
 
-The algorithms parse text files defining the graph topology and capacity constraints.
-
-* `f=...` defines the total number of ants to evacuate.
-* `S1 {2}` defines an intermediate room named `S1` with a maximum capacity of 2 concurrent ants.
-* `Sv-S1` defines a bidirectional edge between two rooms.
-
-The simulation outputs discrete steps, ensuring no room exceeds its capacity. Multiple ants can transition simultaneously during a single step:
-
-```text
-+++E1+++
-f1-Sv-S1
-f2-Sv-S2
-
-+++E2+++
-f1-S1-Sd
-f2-S2-Sd
-f3-Sv-S1
-f4-Sv-S2
-
-```
-
-*(Format: `f[ant_id]-[current_room]-[next_room]`)*
-
-```
-
-```
+Each `.txt` file in `data/` defines a colony topology:
+- `f=<N>`: total number of ants to evacuate from `Sv` to `Sd`
+- `S1 {2}`: room `S1` with a maximum concurrent capacity of `2` (defaults to `1` if omitted)
+- `Sv-S1`: bidirectional tunnel connecting two rooms
